@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兔子洞 &#183; DS-3 &#183; 行动前</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background-color: #000000;
+            color: #ffffff;
+        }
+        .dialogue {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .avatar-container {
+            width: 80px;
+            height: 80px;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .avatar {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        /* 回忆/过去场景的灰度效果 */
+        .dialogue.grayscale .avatar {
+            filter: grayscale(100%);
+        }
+        .dialogue.grayscale .name {
+            color: #aaaaaa;
+        }
+        .dialogue.grayscale .text {
+            color: #999999;
+        }
+        .dialogue-content {
+            flex: 1;
+        }
+        .name {
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+        .text {
+            color: #eeeeee;
+        }
+        .narration {
+            font-style: italic;
+            color: #cccccc;
+            margin: 15px 0;
+        }
+        h1 {
+            color: #ffffff;
+        }
+        .section-break {
+            margin: 30px 0;
+            border-top: 1px solid #333;
+        }
+        .cg-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 25px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            animation: cgFadeIn var(--fade-duration, 0.5s) ease-out forwards;
+        }
+        .cg-image {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+        @keyframes cgFadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+        .back-to-index {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #333;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        /* 玩家选项 Decision / 分支 Predicate */
+        .player-decision {
+            margin: 18px 0;
+            padding: 12px 14px;
+            border-left: 3px solid #00d2ff;
+            background: rgba(0, 210, 255, 0.08);
+            border-radius: 0 6px 6px 0;
+        }
+        .player-decision-title {
+            font-size: 0.72rem;
+            letter-spacing: 3px;
+            color: #00d2ff;
+            margin-bottom: 10px;
+        }
+        .decision-option {
+            margin: 6px 0;
+            color: #eeeeee;
+            line-height: 1.5;
+        }
+        .decision-value {
+            display: inline-block;
+            min-width: 2em;
+            color: #888;
+            font-family: Consolas, monospace;
+            font-size: 0.82rem;
+            margin-right: 6px;
+        }
+        .branch-predicate {
+            margin: 14px 0 8px 0;
+            padding: 8px 12px;
+            border-left: 2px solid #555;
+            background: rgba(255, 255, 255, 0.04);
+            font-size: 0.88rem;
+            color: #bbbbbb;
+            line-height: 1.45;
+        }
+        .branch-label {
+            display: block;
+        }
+        /* Sticker 说话人 + 咒语 spellsticker */
+        .spell-with-speaker {
+            margin: 18px 0;
+        }
+        .spell-with-speaker .name {
+            margin-bottom: 10px;
+        }
+        /* 咒语 spellsticker：<p=n> 多段文本 */
+        .spell-incantation {
+            margin: 20px 0;
+            padding: 16px 18px;
+            border-left: 3px solid #c9a227;
+            background: rgba(201, 162, 39, 0.07);
+            border-radius: 0 8px 8px 0;
+        }
+        .spell-line {
+            font-weight: 700;
+            font-family: "Palatino Linotype", Palatino, "Book Antiqua",
+                "STSong", "SimSun", "Times New Roman", serif;
+            font-size: 1.06rem;
+            line-height: 1.65;
+            color: #f2e8d8;
+            letter-spacing: 0.05em;
+        }
+        .spell-line + .spell-line {
+            margin-top: 12px;
+        }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 6px 0 22px 0;
+            padding-right: 120px;
+            box-sizing: border-box;
+        }
+        .chapter-nav-bottom {
+            margin: 36px 0 16px 0;
+            padding-top: 22px;
+            border-top: 1px solid #333;
+            padding-right: 0;
+        }
+        .chapter-nav-btn {
+            display: inline-block;
+            padding: 10px 18px;
+            background: #1a1a1a;
+            color: #f0f0f0;
+            text-decoration: none;
+            border-radius: 6px;
+            border: 1px solid #3a3a3a;
+            font-size: 0.92rem;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .chapter-nav-btn:hover:not(.disabled) {
+            border-color: #00d2ff;
+            color: #00d2ff;
+        }
+        .chapter-nav-btn.disabled {
+            opacity: 0.32;
+            cursor: not-allowed;
+        }
+        @media (max-width: 560px) {
+            .chapter-nav { padding-right: 0; margin-top: 48px; }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-to-index">返回目录</a>
+    <h1>兔子洞 &#183; DS-3 &#183; 行动前</h1>
+    <nav class="chapter-nav" aria-label="章节导航">
+        <a class="chapter-nav-btn" href="level_act56side_02_end.html">← 上一章</a>
+        <a class="chapter-nav-btn" href="level_act56side_03_end.html">下一章 →</a>
+    </nav>
+    <div class="story-container">
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">电视机里的声音</div>
+                <div class="text">……大家请看，轻工业区已经在工业振兴协会的支持下，率先完成了地下空间整修工作。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">电视机里的声音</div>
+                <div class="text">众所周知，我们脚下这些四通八达的通道曾在对抗入侵者时起到了至关重要的作用。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">电视机里的声音</div>
+                <div class="text">但由于战时的损毁，加上部分承重结构原本就因年代久远而不再牢靠，政府于今年年初启动了整修计划。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">电视机里的声音</div>
+                <div class="text">在减少市民出行安全隐患的同时，该计划也将提供大量的就业岗位——</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%238%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">爸爸忘记关电视了？遥控器在……</div>
+            </div>
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2496_1%231%241.png" class="avatar" alt="父亲">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">父亲</div>
+                <div class="text">啊，等下我出门的时候关吧。稍微坐一会儿，吃了早餐再去学校？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">父亲</div>
+                <div class="text">锅里正在煎蛋和培根，马上就出锅了。我还做了三明治，你可以带上当午餐。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2496_1%231%241.png" class="avatar" alt="父亲">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">父亲</div>
+                <div class="text">来，刀叉在这里，小心烫。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%233%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">好的……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%234%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">爸爸，你今天起得好早，好像还刮过胡子了？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2496_1%231%241.png" class="avatar" alt="父亲">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">父亲</div>
+                <div class="text">这个……爸爸晚些时候有个面试，就是不知道能不能成。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%234%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%236%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">一定可以的！我保证！</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2496_1%233%241.png" class="avatar" alt="父亲">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">父亲</div>
+                <div class="text">哈哈，听我的宝贝女儿这么说，我就放心了。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">父亲</div>
+                <div class="text">……梅维，妈妈说前段时间你因为我，和同学打了架？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%232%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">对不起，爸爸，我——</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2496_1%232%241.png" class="avatar" alt="父亲">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">父亲</div>
+                <div class="text">不，是爸爸该说对不起。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2496_1%231%241.png" class="avatar" alt="父亲">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">父亲</div>
+                <div class="text">爸爸之前太不像样，肯定让你失望了。我不会再那样了……爸爸和你保证。</div>
+            </div>
+        </div>
+        <div class="narration">这一天，梅维在出门时感到脚步前所未有地轻快，就像有谁为她施了某种魔法。</div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">对了爸爸，今天放学我会晚点回来！</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">——我约好了和朋友一起去玩！</div>
+            </div>
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2482_1%233%241.png" class="avatar" alt="西蒙">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">西蒙</div>
+                <div class="text">老师再见！</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%236%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">老师再见！</div>
+            </div>
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_657_1%234%241.png" class="avatar" alt="茉莉">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">茉莉</div>
+                <div class="text">等等，别跑那么快！西蒙、柯——</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_657_1%238%241.png" class="avatar" alt="茉莉">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">茉莉</div>
+                <div class="text">咦？不对，柯迪还在请假，那是……梅维？</div>
+            </div>
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2481_1%238%241.png" class="avatar" alt="柯迪">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">好慢，怎么还没来？说好了在这里会合……</div>
+            </div>
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4072_ironmn_1%2310%241.png" class="avatar" alt="费斯特">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">费斯特</div>
+                <div class="text">柯迪，总算找到你小子了！</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2481_1%232%241.png" class="avatar" alt="柯迪">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">费斯特叔叔？！</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4072_ironmn_1%231%241.png" class="avatar" alt="费斯特">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">费斯特</div>
+                <div class="text">我刚知道你小子昨天居然没去上学，看你这样子，今天也旷课了吧？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2481_1%232%241.png" class="avatar" alt="柯迪">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">我……我……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4072_ironmn_1%234%241.png" class="avatar" alt="费斯特">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">费斯特</div>
+                <div class="text">……你别那么紧张，我不是在生气，只是担心你。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">费斯特</div>
+                <div class="text">小时候我比你还淘气，没少挨奶奶收拾，所以有什么话，你都可以对我说，我都明白的。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2481_1%238%241.png" class="avatar" alt="柯迪">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4072_ironmn_1%238%241.png" class="avatar" alt="费斯特">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">费斯特</div>
+                <div class="text">呃……好吧，可能我也没法真的完全理解你的感受，但总之，我不想当那种不讲理的大人。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4072_ironmn_1%235%241.png" class="avatar" alt="费斯特">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">费斯特</div>
+                <div class="text">我希望你能多信任我，把我当成你的朋友，然后也别再叫我叔叔了，听着显老——</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2481_1%235%241.png" class="avatar" alt="柯迪">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">啊！我突然想起还有作业没做我先走了费斯特叔叔再见！</div>
+            </div>
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4072_ironmn_1%237%241.png" class="avatar" alt="费斯特">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">费斯特</div>
+                <div class="text">……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4072_ironmn_1%2310%241.png" class="avatar" alt="费斯特">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">费斯特</div>
+                <div class="text">……这小孩怎么回事？！我和他掏心掏肺，他居然和我扯什么作业……谁信啊？！</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">费斯特</div>
+                <div class="text">喂柯迪！给我站住，我话还没说完——</div>
+            </div>
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2481_1%234%241.png" class="avatar" alt="柯迪">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">走吧！</div>
+            </div>
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4072_ironmn_1%237%241.png" class="avatar" alt="费斯特">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">费斯特</div>
+                <div class="text">那是西蒙和……之前那个女孩？他们什么时候和好的？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4072_ironmn_1%2311%241.png" class="avatar" alt="费斯特">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">费斯特</div>
+                <div class="text">……小孩真难懂。</div>
+            </div>
+        </div>
+        <div class="cg-container">
+            <img src="../CG/80_i04_3.png"
+                 alt="CG - 80_i04_3"
+                 class="cg-image"
+                 style="--fade-duration: 0s;
+                        --x-scale: 1.1;
+                        --y-scale: 1.1;">
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">太慢了！我等你们半天了，到底在磨蹭什么？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">是柯迪耽误了时间。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">我那是被费斯特叔叔抓住了，没办法好吗？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">西蒙</div>
+                <div class="text">好啦好啦，我们快走吧！阿奇和大伙还在等着我们呢。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">哎哎，慢着！有些话我得先说清楚。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">听好，我们之所以愿意带你们一起去，都是因为里奥大哥帮你们说话。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">但你们还是要发誓保密，绝对不能和外人——尤其是和大人说！</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">行了行了，你这小子怎么啰里吧嗦的？我赶时间，可没工夫陪你耗。</div>
+            </div>
+        </div>
+        <div class="narration">莫菲丝抢先伸手掀开半掩的井盖，跳入通向那座秘密乐园的入口。</div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">——先走一步咯！</div>
+            </div>
+        </div>
+        <div class="cg-container">
+            <img src="../CG/80_i13.png"
+                 alt="CG - 80_i13"
+                 class="cg-image"
+                 style="--fade-duration: 0s;
+                        --x-scale: 1;
+                        --y-scale: 1;">
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">女孩</div>
+                <div class="text">快看，莫菲丝来啦！</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">男孩</div>
+                <div class="text">莫菲丝莫菲丝！今天卡尔顿……啊！说错了。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">男孩</div>
+                <div class="text">应该是——无所不能的小仙女莫菲丝，请问卡尔顿们来了吗？我想和它们玩！</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">哦？不错，很有礼貌。去吧。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">卡尔顿们</div>
+                <div class="text">（欢快的哼唧声）</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">女孩</div>
+                <div class="text">沃尔夫哥哥、沃尔夫哥哥！你能再变成一次昨天的那个样子吗？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">沃尔夫</div>
+                <div class="text">……好。</div>
+            </div>
+        </div>
+        <div class="narration">一声长啸，高大的黑色身影变成了体形更为骇人的兽形，四周的孩子们丝毫不惧，反而欢呼着凑了上去。</div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">男孩</div>
+                <div class="text">我也要我也要！我要坐最前排！</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">扁嘴兽</div>
+                <div class="text">嘎嘎！</div>
+            </div>
+        </div>
+        <div class="narration">沃尔夫的背上没一会工夫就满员了。他甩甩尾巴，载着一打欢呼的孩子和几只凑热闹的小动物跑了起来，欢笑声填满了整个空间。</div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2318%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">……本来我还说他太显眼，最好不要在人前现身给我惹麻烦，没想到在这群小孩间反而这么受欢迎。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2316%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">嘁，还沃尔夫哥哥。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2481_1%237%241.png" class="avatar" alt="柯迪">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">什么梦城堡的小仙女，就会些怪里怪气的戏法，我看“小魔女”更合适！</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2320%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">哦？这个称呼我喜欢。要不要我再多做些和“小魔女”更相称的事？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2481_1%232%241.png" class="avatar" alt="柯迪">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">呃！我……我要去做正事了，昨天大角小子和刺角小子又打架了，我要去帮他们把围栏再加固一下。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2481_1%235%241.png" class="avatar" alt="柯迪">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">柯迪</div>
+                <div class="text">你们两个也是，别只顾着玩！</div>
+            </div>
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%233%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">对了，昨天里奥哥哥说这里全靠大家维持，每个人都要做些力所能及的事……不过我没养过宠物，应该做些什么好呢？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2482_1%231%241.png" class="avatar" alt="西蒙">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">西蒙</div>
+                <div class="text">这个嘛，每天固定要做的是给大伙喂食、清理粪便、检查兽舍有没有损坏之类的。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2482_1%238%241.png" class="avatar" alt="西蒙">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">西蒙</div>
+                <div class="text">不同动物的照顾方法也不太一样。我们这里现在有羽兽、角兽、云兽、循兽、扁嘴兽……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%236%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">还有阿奇——有袋牙兽！对不对？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2482_1%231%241.png" class="avatar" alt="西蒙">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">西蒙</div>
+                <div class="text">没错。不过有袋牙兽其实只有阿奇一只。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%234%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">咦，为什么？我记得我小时候去动物园，看到过很多只呀？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2482_1%232%241.png" class="avatar" alt="西蒙">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">西蒙</div>
+                <div class="text">具体的我也不知道，我来的时候就是这样了。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2482_1%238%241.png" class="avatar" alt="西蒙">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">西蒙</div>
+                <div class="text">不过，我之前看到新闻上说有袋牙兽的栖息地遇到了天灾，所以现在已经很少能见到他们了……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%2310%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">天灾？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2482_1%231%241.png" class="avatar" alt="西蒙">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">西蒙</div>
+                <div class="text">不过别担心，有我们陪着阿奇，他不会觉得孤单的。瞧，现在他就没影了，大概是和谁一起玩去了吧？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2482_1%233%241.png" class="avatar" alt="西蒙">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">西蒙</div>
+                <div class="text">喏，就在那边！</div>
+            </div>
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%234%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">皮特先生？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2482_1%234%241.png" class="avatar" alt="西蒙">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">西蒙</div>
+                <div class="text">咦，你怎么知道他的名字，我有说过吗？</div>
+            </div>
+        </div>
+        <div class="narration">梅维张了张嘴，片刻后才犹豫地开口。</div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%231%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">因为……因为在忘忧乡里，皮特先生自己告诉过我呀。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2482_1%232%241.png" class="avatar" alt="西蒙">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">西蒙</div>
+                <div class="text">“忘忧乡”，你是说童话里面的那个？呃……我有点不明白。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%231%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">……我也一样搞不明白。</div>
+            </div>
+        </div>
+        <div class="narration">梅维将询问的目光投向身边的女孩。</div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2480_1%232%241.png" class="avatar" alt="梅维">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">梅维</div>
+                <div class="text">为什么住在忘忧乡里的大伙会在这里，而且……还不会说话了？莫菲丝，这到底是怎么回事？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2313%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">……别急，我就是为了把这一切弄清楚才过来的。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2315%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">喂，眼镜仔，那个叫做里奥的小子在哪里？</div>
+            </div>
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%233%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">嗯……很好，没有恶化，说明最近你有好好吃药，没有偷偷耍心眼。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%237%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">真乖！</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2483_1%233%241.png" class="avatar" alt="阿奇">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">阿奇</div>
+                <div class="text">嗷嗷！</div>
+            </div>
+        </div>
+        <div class="narration">少年摸了摸有袋牙兽的脑袋，为它重新穿好毛衣，遮住毛皮下隐约可见的异物。</div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%231%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">……好了，我这边忙完了。找我什么事？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2315%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">阿奇的身上……那是源石结晶？所以它才穿着那身丑了吧唧的毛衣？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%232%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">我还以为……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%238%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">以为它病得没那么重？有袋牙兽这个物种对疼痛的忍耐力很高，平常看不出来。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">其实它算是病情比较严重的一个了，所以给它做检查的时候，才不太好让那些孩子看到。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%232%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2483_1%233%241.png" class="avatar" alt="阿奇">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">阿奇</div>
+                <div class="text">嗷？</div>
+            </div>
+        </div>
+        <div class="narration">阿奇察觉到莫菲丝的目光，歪了歪头，随后竟主动走了过来，用脑袋蹭了蹭她的手背。</div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2324%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">……爱撒娇的家伙。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2483_1%233%241.png" class="avatar" alt="阿奇">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">阿奇</div>
+                <div class="text">嗷呜。</div>
+            </div>
+        </div>
+        <div class="narration">小牙兽享受着莫菲丝的抚摸，发出惬意的呼噜声，但莫菲丝还是摸到了它柔软皮毛下坚硬的颗粒物。</div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2315%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">……所以它们才没法回到地面上生活？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%2310%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">咦，昨天西蒙不是已经解释过了吗？大家之所以待在地下——</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2317%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">是因为这些动物在战争中受到了心灵创伤，厌倦了和那些大人为伍，所以正在离家出走？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">这种胡扯的理由就省省吧，骗骗那些孩子还行，我可不傻。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%231%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">唔，那个女孩说你是梦城堡的小仙女，所以我还以为你会更愿意接受这种比较梦幻的理由？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%239%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">不巧，我现在改行做小魔女了。再用这种敷衍的理由糊弄我，小心我把你的鼻子变长。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%238%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">好吧好吧，我投降。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%231%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">不过，其实不用我说，你应该也已经猜到了吧？</div>
+            </div>
+        </div>
+        <div class="section-break"></div>
+        <div class=" dialogue grayscale">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">大伙的确来自伦蒂尼姆动物园，也的确是在萨卡兹入侵期间，因为动物园被毁逃到地下生活的。</div>
+            </div>
+        </div>
+        <div class=" dialogue grayscale">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">问题是……它们中的一部分，没能躲开那些巫术炸弹和飞扬的源石粉尘。</div>
+            </div>
+        </div>
+        <div class=" dialogue grayscale">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">它们感染了？</div>
+            </div>
+        </div>
+        <div class="narration">少年点了点头。</div>
+        <div class="section-break"></div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%2311%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">动物园绝对不会展出得矿石病的动物，等待它们的只有一个下场，那就是安乐死。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">难道你想让我这么告诉那些孩子吗？他们中的很多人，也同样在那场战争中感染了矿石病。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">这和告诉他们“你们也是注定要很快死去、注定没有未来的存在”……有什么区别？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%232%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%2310%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">有时候谎言也是必要的。你应该也同意这一点吧，“梦城堡的小仙女”？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2317%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">真让人不愉快，你这个说法，就好像是在说我的存在本身也是一个谎言一样。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%233%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">抱歉抱歉，我没有那个意思，那个词怎么说来着？对了，我只是比较“现实主义”。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2316%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">听起来是我会讨厌的那类人。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%231%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">那我换一个说法？我没有怀疑你是一个骗子，毕竟你似乎真的会使用一些独特的源石技艺。</div>
+            </div>
+        </div>
+        <div class="narration">他瞥了一眼莫菲丝脚下的影子，沉默的守护者如今就藏在那里。</div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%234%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">没错，归根结底，那只不过是源石技艺，和童话里无所不能的魔法还是有点差距。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%235%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">啊，当然！如果现在伟大的小仙女能施展你神奇的魔法，把大家的矿石病都直接治好，那我立刻道歉。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2315%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">……那么现在换我来问问你吧，现实主义者先生。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">我有个认识的人常出入一家医药企业，她有时候会谈起在那里的见闻。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">据她所说，虽然感染动物的病情恶化速度通常相对人类慢些，但它们在死亡时同样会发生那种叫“崩解”的现象，感染周围的家伙。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2310%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">而你却把一群感染动物，和一群傻不拉几的小孩放在一起？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2483_1%234%241.png" class="avatar" alt="阿奇">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">阿奇</div>
+                <div class="text">嗷……？</div>
+            </div>
+        </div>
+        <div class="narration">也许是察觉到了二人间逐渐紧张的气氛，阿奇不安地拱了拱莫菲丝的手。</div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%231%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">……我承认，你说的风险的确存在。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">但我们每天都会检查每只动物的状态，做好了万全的准备。直到目前为止，大伙的病情控制得都还不错——</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2315%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">如果我是你，我就不会那么轻率地说出那两个字。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%238%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">好吧，更正——“尽我们所能，做了最周全的准备”。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%231%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">我知道，这无法完全抹除风险。任何一个大人知道了这件事，都绝不会允许这个地方继续存在。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%2311%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">但是我们……没法狠下心让孩子们离开。</div>
+            </div>
+        </div>
+        <div class="narration">里奥望向莫菲丝的身后，那里隐约传来孩子们与动物们嬉闹的欢笑声。</div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%231%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">这些孩子都很聪明，也都很有耐心。如果没有他们帮忙，光靠我们可没法照顾好这么多动物。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">我们需要他们，而他们……也需要这里。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">城里的大人们总有他们要忙的事。一会儿要重拾维多利亚的荣光，一会儿要缝缝补补一地零碎的生活……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%2311%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">他们总有“更重要的事”，小屁孩们的喜怒哀乐总是没有那么重要的。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">原本这个地方是个真正的秘密，可第一个孩子阴差阳错地发现了这里后，逐渐就有了第二个、第三个……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">他们喜欢这里，喜欢这个能忘却烦恼的地方。这不就是所谓的“动物园”和世上所有的童话存在的意义吗？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2313%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%238%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">所以，你愿意保密吗，梦城堡的小仙女？我相信你一定是站在孩子们这一边的。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%233%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">……不必用这种说法激我，我还没有无聊到要特意向哪个大人告密。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2315%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">但你要回答我一个问题。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">你说的“我们”是谁？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%2310%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">……</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_npc_2485_1%234%241.png" class="avatar" alt="里奥">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">里奥</div>
+                <div class="text">咦，这是什么问题？就是我和孩子们呀？</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%239%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">少装傻了。你们照顾那些动物的方法相当专业，可不像是一群小孩临时抱佛脚翻翻几本书就能学会的。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">能供那么多种不同的动物共同生活，这座“地下动物园”显然也经过了某种改造。不像寻常的工程手段，倒像是土石类的源石技艺。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">我看得出来，你不是术师，显然那些小屁孩里也没人是。所以你一定还有至少一个同伙。</div>
+            </div>
+        </div>
+        <div class=" dialogue">
+            <div class="avatar-container">
+                <img src="../img/avg_4152_morphs_1%2310%241.png" class="avatar" alt="莫菲丝">
+            </div>
+            <div class="dialogue-content">
+                <div class="name">莫菲丝</div>
+                <div class="text">——是谁？</div>
+            </div>
+        </div>
+    <nav class="chapter-nav chapter-nav-bottom" aria-label="章节导航（页尾）">
+        <a class="chapter-nav-btn" href="level_act56side_02_end.html">← 上一章</a>
+        <a class="chapter-nav-btn" href="level_act56side_03_end.html">下一章 →</a>
+    </nav>
+    </div>
+</body>
+</html>
